@@ -2,7 +2,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use crate::cli::{ColorWhen, Mode, Options};
+use crate::cli::{Mode, Options};
 use crate::format::Paint;
 
 pub fn run(opt: Options) -> Result<(), String> {

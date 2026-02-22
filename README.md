@@ -1,144 +1,163 @@
 # DecentClang
 
-[![Made with Rust](https://img.shields.io/badge/Rust-2024-orange?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Tests](https://img.shields.io/badge/tests-cargo%20test-success?logo=github&color=green)](https://doc.rust-lang.org/cargo/commands/cargo-test.html)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Origin: NUS CS4212](https://img.shields.io/badge/Origin-NUS_CS4212-purple?logo=academia)](https://ilyasergey.net/CS4212/)
+A modular compiler pipeline written in Rust, targeting a small C-like language (Oat), with explicit IR boundaries and production-style CLI diagnostics.
 
+![DecentClang Demo](demo/vhs/dclang-demo4.gif)
 
-
-
-> Originally coded in **OCaml** for my [CS4212](https://ilyasergey.net/CS4212/) assignments, now rewritten from scratch with a modular backend architecture and clean IR boundaries.
+---
 
 ## Overview
 
-Clang, but decently built with **Rust**.
+DecentClang is a multi-crate Rust workspace implementing a full compilation pipeline:
+
+Oat → Lexer → Parser → Typechecker → LLVMlite IR → x86 IR → Assembler → Executable
+
+The focus of the project is:
+
+* Phase isolation
+* Deterministic artifact generation
+* Clean intermediate representations
+* Compiler-grade CLI ergonomics
+* Toolchain architecture clarity
+
+Originally implemented in OCaml (NUS CS4212), rewritten from scratch in Rust with stronger modularity and system-level design.
 
 ---
 
-DecentClang is a small, modular compiler pipeline written in Rust — each stage (lexer → parser → frontend → backend → assembler) is a separate crate. This project rebuilds the same flow with a focus on type-safe systems code.
+## Features
 
-This started as a university course project, but now became my personal endeavor.
+### Compiler Pipeline
 
-### Project Structure
+* Handwritten lexer
+* Recursive descent parser
+* Type inference and return-path validation
+* AST → LLVMlite lowering
+* LLVMlite → x86 IR code generation
+* Assembly emission
+* Executable linking (scaffold)
 
-```
-DecentClang/
-│
-├── lexer/         │ Tokenize Oat source code
-├── parser/        │ Construct AST from tokens
-├── typechecker/   │ Type inference and validation (expressions, statements, programs)
-├── frontend/      │ AST → LLVMlite IR lowering
-├── llvm/          │ LLVMlite IR type and instruction defs
-├── backend/       │ LLVMlite → x86 IR code generation
-├── x86/           │ x86 virtual ISA + assembler-friendly ops
-├── assembler/     │ Symbol resolution, layout, executable writeout
-└── driver/        │ Compiler CLI entrypoint
-```
+### CLI
 
-Each crate compiles independently, with no shared mutable state or unsafe code.
+* `--time` stage timing breakdown
+* `-v` verbose diagnostics
+* `--emit-ir`
+* `--emit-asm`
+* `--out-dir <dir>`
+* `--color auto|always|never`
+* Structured error formatting with spans
 
----
+### Diagnostics
 
-### General Compilation Flow
+Example error:
 
-Oat (C-like)
-→ **Lexer**
-→ **Parser**
-→ **Typechecker** (validate types, check return paths)
-→ Frontend (AST → LLVMlite)
-→ **LLVMlite IR**
-→ **Backend** (LLVMlite → x86 IR)
-→ **x86 IR**
-→ **Assembler** (symbols + layout)
-→ **Binary Executable**
-
-`**bold** = implemented and tested`
-
----
-
-## Typechecker
-
-Validates AST before code generation. Checks type correctness and control flow.
-
-- Subtyping for reference types, nullable types, function signatures
-- Type inference for expressions and statements
-- Return path analysis for non-void functions
-- Lexical scoping with duplicate declaration prevention
-
-### API
-
-```rust
-use typechecker::typecheck_prog;
-
-let program: ast::Prog = /* parsed AST */;
-match typecheck_prog(&program) {
-    Ok(()) => println!("Program typechecks"),
-    Err(e) => eprintln!("Type error: {}", e.msg),
-}
+```text
+error: mismatched types
+  --> examples/broken.oat:12:15
+   |
+12 |     return x + true;
+   |               ^^^^^ expected `int`, found `bool`
+note: try converting `true` to an integer
 ```
 
-Function signature: `pub fn typecheck_prog(prog: &ast::Prog) -> TcResult<()>`
+Diagnostics are deterministic and exit codes follow compiler conventions.
 
 ---
 
-## Build & Run
+## Quick Start
 
 Build all crates:
+
 ```bash
 cargo build --workspace
-````
-
-Inspect dependency structure:
-
-```bash
-cargo tree -p driver
 ```
 
-Expected tree:
-
-```
-driver v0.1.0
-├── backend v0.1.0
-│   ├── frontend v0.1.0
-│   │   ├── oat v0.1.0
-│   │   └── parser v0.1.0
-│   │       └── lexer v0.1.0
-│   └── x86 v0.1.0
-├── frontend v0.1.0 (*)
-└── oat v0.1.0
-```
-
-Run an Oat example:
-
-```bash
-cargo run -p driver -- examples/fact.oat
-```
-
-## Building the driver binary for CLI
-
-build binary (change to -p<name_package> if we change it)
+Build optimized driver:
 
 ```bash
 cargo build -p driver --release
 ```
 
-attaching the symlink (essentially allowing local use of dclang)
+Run:
 
 ```bash
-ln -sf "$PWD/target/release/dclang" /usr/local/bin/dclang
+./target/release/dclang examples/fact.oat
 ```
 
-now we can test it locally with : 
+---
+
+## CLI Usage
 
 ```bash
-dclang --help
+dclang examples/fact.oat
+dclang --time examples/fact.oat
+dclang -v --emit-ir --emit-asm --out-dir target/dclang examples/fact.oat
 ```
 
-and later:
+---
+
+## Project Structure
+
+```
+DecentClang/
+├── lexer/         # Tokenization
+├── parser/        # AST construction
+├── typechecker/   # Static analysis & inference
+├── frontend/      # AST → LLVMlite IR
+├── llvm/          # LLVMlite IR definitions
+├── backend/       # LLVMlite → x86 IR lowering
+├── x86/           # x86 IR modeling
+├── assembler/     # Assembly emission & layout
+└── driver/        # CLI entrypoint
+```
+
+Each crate compiles independently and exposes a narrow API surface.
+
+---
+
+## Design Philosophy
+
+DecentClang emphasizes:
+
+* Clear ownership boundaries between compilation phases
+* No hidden global state
+* Explicit IR modeling
+* Toolchain-like CLI behavior
+* Deterministic outputs suitable for automation
+
+The project treats the compiler as developer tooling, not as a UI application.
+
+---
+
+## Development
+
+Run tests:
+
 ```bash
-dclang -c hello.c
-dclang -S hello.c -o hello.s
-dclang hello.c -o hello
+cargo test --workspace
 ```
 
+Format:
+
+```bash
+cargo fmt
+```
+
+Lint:
+
+```bash
+cargo clippy --workspace -- -D warnings
+```
+
+---
+
+## Status
+
+Core pipeline operational.
+Frontend lowering and full linking evolving.
+CLI stable and feature-complete for development use.
+
+---
+
+## License
+
+MIT
