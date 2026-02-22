@@ -1,8 +1,8 @@
 # DecentClang
 
-A modular compiler pipeline written in Rust, targeting a small C-like language (Oat), with explicit IR boundaries and production-style CLI diagnostics.
+A modular compiler pipeline written in Rust. (LLVM/Clang inspired)
 
-![DecentClang Demo](demo/vhs/dclang-demo4.gif)
+![DecentClang Demo](demo/vhs/dclang-demo6.gif)
 
 ---
 

@@ -256,7 +256,7 @@ pub fn print_help(color: &ColorWhen) {
     );
     println!(
         "  {} {}",
-        paint.cmd("DCLANG_FAKE_ERROR=1 dclang"),
+        paint.cmd("ERR_COLOR_RED=1 dclang"),
         paint.dim("examples/broken.oat")
     );
     println!();

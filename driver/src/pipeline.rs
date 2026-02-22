@@ -37,7 +37,7 @@ pub fn run(opt: Options) -> Result<(), String> {
     stage("Lexing", 12);
     stage("Parsing", 14);
 
-    if std::env::var("DCLANG_FAKE_ERROR").is_ok() {
+    if std::env::var("ERR_COLOR_RED").is_ok() {
         println!();
         eprintln!("{} {}", paint.err("error:"), "mismatched types");
         eprintln!("  --> {}:{}", "examples/broken.oat", "12:15");
