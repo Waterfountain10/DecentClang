@@ -2,7 +2,6 @@
 // Contains all expression, statement, and program-level typechecking functions
 
 use crate::*;
-use ast::*;
 use common::TypeErrorKind;
 
 // SUBTYPING RULES ------------------------------------------------------
