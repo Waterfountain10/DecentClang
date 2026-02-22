@@ -1,4 +1,4 @@
-Output demo/vhs/dclang-demo4.gif
+Output demo/vhs/dclang-demo6.gif
 
 Set Theme "GruvboxDark"
 Set FontFamily "JetBrains Mono"
@@ -18,8 +18,8 @@ Enter
 Sleep 400ms
 
 # --- Help ---
-Type "./target/release/dclang --help"
-Sleep 300ms
+Type "dclang --help"
+Sleep 400ms
 Enter
 Sleep 2s
 
@@ -28,7 +28,7 @@ Enter
 Sleep 400ms
 
 # --- Success ---
-Type "./target/release/dclang --tim"
+Type "dclang --to,"
 Sleep 200ms
 Backspace 3
 Type "time examples/fact.oat"
@@ -41,7 +41,12 @@ Enter
 Sleep 400ms
 
 # --- Error ---
-Type "DCLANG_FAKE_ERROR=1 ./target/release/dclang examples/broken.oat"
+#Type "DCLANG_FAKE_ERROR=1 ./target/release/dclang examples/broken.oat"
+#Type "ERR_COLOR_RED=1"
+#Sleep 300ms
+#Enter
+#Sleep 500ms
+Type "ERR_COLOR_RED=1 dclang examples/broken.oat"
 Sleep 300ms
 Enter
 Sleep 2s
@@ -51,7 +56,7 @@ Enter
 Sleep 400ms
 
 # --- Verbose ---
-Type "./target/release/dclang -v --emit-ir --emit-asm --out-dir target/dclang examples/fact.oat"
+Type "dclang -v --emit-ir --emit-asm --out-dir dclang examples/fact.oat"
 Sleep 300ms
 Enter
 Sleep 2s
